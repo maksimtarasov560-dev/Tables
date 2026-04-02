@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Рефлексия PRO MAX</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #020f0a;
+    color: white;
+    text-align: center;
+}
+
+h1 {
+    margin: 20px;
+    color: #00ff9c;
+    text-shadow: 0 0 10px #00ff9c;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 15px;
+    max-width: 900px;
+    margin: auto;
+}
+
+.square {
+    background: rgba(0,255,150,0.1);
+    border: 2px solid #00ff9c;
+    border-radius: 15px;
+    padding: 30px;
+    font-size: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 0 10px #00ff9c;
+}
+
+.square:hover {
+    background: rgba(0,255,150,0.4);
+    transform: scale(1.05);
+}
+
+.used {
+    opacity: 0.2;
+    pointer-events: none;
+}
+
+#questionBox {
+    margin-top: 30px;
+    font-size: 26px;
+    min-height: 80px;
+}
+
+#timer {
+    font-size: 30px;
+    color: #00ff9c;
+    text-shadow: 0 0 10px #00ff9c;
+}
+
+button {
+    margin: 10px;
+    padding: 12px 25px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+#nextBtn {
+    background: #00c853;
+    color: white;
+    display: none;
+}
+
+#randomBtn {
+    background: #ff9800;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧠 Рефлексия урока</h1>
+
+<button id="randomBtn">🎲 Случайный ученик</button>
+
+<div class="grid" id="grid"></div>
+
+<div id="questionBox"></div>
+<div id="timer"></div>
+
+<button id="nextBtn">Следующий ученик</button>
+
+<!-- Звуки -->
+<audio id="tickSound" src="https://assets.mixkit.co/sfx/preview/mixkit-clock-ticking-1053.mp3"></audio>
+<audio id="endSound" src="https://assets.mixkit.co/sfx/preview/mixkit-game-show-buzzer-951.mp3"></audio>
+
+<script>
+
+const questions = [
+"Мне на уроке больше всего понравилось…",
+"Сегодня я понял(а), что…",
+"Теперь я могу объяснить…",
+"Для меня было новым…",
+"Мне было сложно понять…",
+"Больше всего запомнилось…",
+"Теперь я знаю, как происходит…",
+"Я понял(а), почему важно…",
+"Мне стало интересно узнать больше о…",
+"Теперь я могу различать…",
+
+"Самым полезным для меня было…",
+"Я понял(а), что раньше ошибался(ась) в…",
+"Мне помогло понять тему…",
+"Теперь я уверен(а), что могу…",
+"Я бы объяснил(а) другу…",
+"Самый важный этап развития — это… потому что…",
+"Я понял(а), как связаны…",
+"Если бы я объяснял тему, я бы сказал…",
+"Мне ещё нужно разобраться в…",
+"Оцени своё понимание темы (1–10) и объясни почему"
+];
+
+const grid = document.getElementById("grid");
+const questionBox = document.getElementById("questionBox");
+const timerEl = document.getElementById("timer");
+const nextBtn = document.getElementById("nextBtn");
+
+let timer;
+let available = [];
+
+for(let i=0;i<20;i++){
+    available.push(i);
+
+    let div = document.createElement("div");
+    div.className = "square";
+    div.innerText = i+1;
+
+    div.onclick = () => startQuestion(i, div);
+
+    grid.appendChild(div);
+}
+
+function startQuestion(index, square){
+    if(square.classList.contains("used")) return;
+
+    square.classList.add("used");
+    available = available.filter(i => i !== index);
+
+    showQuestion(index);
+}
+
+function showQuestion(index){
+    questionBox.innerText = questions[index];
+
+    let timeLeft = 15;
+    timerEl.innerText = "⏱ " + timeLeft;
+
+    document.getElementById("tickSound").play();
+
+    timer = setInterval(()=>{
+        timeLeft--;
+        timerEl.innerText = "⏱ " + timeLeft;
+
+        if(timeLeft <= 0){
+            clearInterval(timer);
+            document.getElementById("tickSound").pause();
+            document.getElementById("endSound").play();
+        }
+    },1000);
+
+    nextBtn.style.display = "inline-block";
+}
+
+nextBtn.onclick = () => {
+    clearInterval(timer);
+    document.getElementById("tickSound").pause();
+
+    questionBox.innerText = "";
+    timerEl.innerText = "";
+    nextBtn.style.display = "none";
+};
+
+document.getElementById("randomBtn").onclick = () => {
+    if(available.length === 0) return;
+
+    let rand = available[Math.floor(Math.random()*available.length)];
+    let square = grid.children[rand];
+
+    startQuestion(rand, square);
+};
+
+</script>
+
+</body>
+</html>
